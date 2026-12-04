@@ -8,7 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 ### Added
 - (none)
 ### Changed
-- (none)
+- Updated the bundled AG Grid packages (community, enterprise, react) to 36.3.0 and AG Charts packages to 14.3.0.
+- `AgGridJS` calls `enableDevValidations()` in non-production builds and still registers `ValidationModule` explicitly, because AG Grid 36 no longer includes it in `AllCommunityModule`.
+- Updated the browser test selector for the AG Grid 36 DOM (`.ag-center-cols-container` was replaced by the single scrolling container).
+- README notes that `createTheme()` themes built on AG Grid 36 need `.withPart(buttonStyleQuartz).withPart(columnDropStyleBordered)` for button and column-drop styles, and that `fontWeight` now defaults to 400.
 ### Fixed
 - (none)
 

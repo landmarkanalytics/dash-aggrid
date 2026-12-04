@@ -71,13 +71,13 @@ def main() -> int:
         "--aggrid",
         dest="aggrid",
         default=None,
-        help="Version for ag-grid-* packages (e.g. 35.2.0, ^35.2.0, latest).",
+        help="Version for ag-grid-* packages (e.g. 36.3.0, ^36.3.0, latest).",
     )
     parser.add_argument(
         "--agcharts",
         dest="agcharts",
         default=None,
-        help="Version for ag-charts-* packages (e.g. 13.2.0, ^13.2.0, latest).",
+        help="Version for ag-charts-* packages (e.g. 14.3.0, ^14.3.0, latest).",
     )
     parser.add_argument(
         "--latest",
