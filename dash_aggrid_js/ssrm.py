@@ -250,9 +250,12 @@ def sql_for(request: Mapping[str, Any] | None, table: str | Any) -> str:
         else:
             table_sql = table
     else:
-        if not hasattr(table, "sql"):
-            raise TypeError("table must be a string or expose a .sql() method")
-        table_sql = f"({table.sql()}) AS t"
+        source_sql = _relation_sql(table)
+        if source_sql is None:
+            raise TypeError(
+                "table must be a string, a DuckDB relation, or expose a .sql() method"
+            )
+        table_sql = f"({source_sql}) AS t"
 
     column_state = req.get("columnState") or []
     column_state_lookup = {
@@ -635,9 +638,19 @@ def _serve_distinct_request(base: str, grid_id: str, column: str):
 def _ensure_sql(candidate: Any) -> str:
     if isinstance(candidate, str):
         return candidate
-    if hasattr(candidate, "sql"):
-        return candidate.sql()
+    source_sql = _relation_sql(candidate)
+    if source_sql is not None:
+        return source_sql
     raise TypeError("SSR builder must return a SQL string or DuckDB relation.")
+
+
+def _relation_sql(obj: Any) -> str | None:
+    """SQL text of a DuckDB relation (``sql_query()``) or any object with ``.sql()``."""
+    if hasattr(obj, "sql_query"):
+        return obj.sql_query()
+    if hasattr(obj, "sql"):
+        return obj.sql()
+    return None
 
 
 def _fetch_rows(connection: "duckdb.DuckDBPyConnection", sql: str) -> list[dict[str, Any]]:
@@ -647,7 +660,8 @@ def _fetch_rows(connection: "duckdb.DuckDBPyConnection", sql: str) -> list[dict[
 
 
 def _execute_count(connection: "duckdb.DuckDBPyConnection", sql: str) -> int:
-    return connection.sql(f"SELECT COUNT(*) FROM ({sql})").fetchone()[0]
+    # fetchall, not fetchone: DuckDB 2.0 relations have no fetchone().
+    return connection.sql(f"SELECT COUNT(*) FROM ({sql})").fetchall()[0][0]
 
 
 def _resolve_entry_for_request(base: str, grid_id: str, payload: Mapping[str, Any] | None = None):

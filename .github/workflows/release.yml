@@ -10,8 +10,7 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,7 +27,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
           cache: "pip"
 
       - name: Install Python build dependencies
@@ -86,5 +85,21 @@ jobs:
           name: dist-artifacts
           path: dist/*
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+      # Landmark fork: the wheel is installed straight from this release by URL and
+      # sha256 (cacl pins it), never from PyPI, where the name belongs to upstream.
+      - name: Attach to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Landmark fork build"
+          {
+            echo "### Pin for cacl"
+            for f in dist/*.whl; do
+              name=$(basename "$f")
+              url="https://github.com/$GITHUB_REPOSITORY/releases/download/${GITHUB_REF_NAME//+/%2B}/${name//+/%2B}"
+              echo '```'
+              echo "dash-aggrid-js @ $url#sha256=$(sha256sum "$f" | cut -d' ' -f1)"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

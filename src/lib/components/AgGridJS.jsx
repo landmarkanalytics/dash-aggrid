@@ -7,6 +7,7 @@ import {
   TextFilterModule,
   ColumnAutoSizeModule,
   ValidationModule,
+  enableDevValidations,
   themeQuartz,
   themeAlpine,
   BeanStub,
@@ -248,6 +249,17 @@ const applyEnterpriseLicenseKey = () => {
 };
 
 const ensureModulesRegistered = () => {
+  // AG Grid 36 no longer bundles ValidationModule in AllCommunityModule/AllEnterpriseModule.
+  // It is still registered explicitly below so production diagnostics stay as in v35;
+  // enableDevValidations() restores the full development-time messages in dev builds.
+  if (isDevEnv && typeof enableDevValidations === 'function') {
+    try {
+      enableDevValidations();
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('AgGridJS failed to enable dev validations', err);
+    }
+  }
   registerModulesSafely([AllCommunityModule, TextFilterModule, ColumnAutoSizeModule, ValidationModule]);
   applyEnterpriseLicenseKey();
 
