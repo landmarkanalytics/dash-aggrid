@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.7.0+landmark.2 - 2026-12-18
+### Fixed
+- A standalone `AgChartsJS` chart no longer goes blank when the `agcharts-theme` event fires (a light/dark switch) or when it mounts with `window.AGCHART_THEME_RESOLVER` set. AG Charts `update()` replaces the whole options, so the theme is now applied together with the chart's current options instead of alone. A browser test covers the switch.
+
+## 0.7.0+landmark.1 - 2026-12-07
 ### Added
 - (none)
 ### Changed
