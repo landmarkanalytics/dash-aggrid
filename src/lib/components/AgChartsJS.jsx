@@ -181,7 +181,10 @@ const AgChartsJS = (props) => {
     };
   }, [options, optionsKey, configArgsKey]);
 
+  const resolvedOptionsRef = useRef(resolvedOptions);
+
   useEffect(() => {
+    resolvedOptionsRef.current = resolvedOptions;
     if (!resolvedOptions || !containerRef.current) {
       if (chartRef.current) {
         try {
@@ -224,24 +227,28 @@ const AgChartsJS = (props) => {
       return undefined;
     }
 
+    // update() replaces the chart's whole options, so the theme goes in with the
+    // current options; the theme alone would drop the data and series.
     const handler = () => {
-      if (!chartRef.current) {
+      if (!chartRef.current || !resolvedOptionsRef.current) {
         return;
       }
       const resolvedTheme = resolveTheme();
       if (!resolvedTheme) {
         return;
       }
-      try {
-        chartRef.current.update({ theme: resolvedTheme });
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('AgChartsJS theme update failed', err);
-      }
+      Promise.resolve()
+        .then(() => chartRef.current?.update({
+          ...resolvedOptionsRef.current,
+          theme: resolvedTheme,
+        }))
+        .catch((err) => {
+          // eslint-disable-next-line no-console
+          console.error('AgChartsJS theme update failed', err);
+        });
     };
 
     window.addEventListener('agcharts-theme', handler);
-    handler();
 
     return () => {
       window.removeEventListener('agcharts-theme', handler);
