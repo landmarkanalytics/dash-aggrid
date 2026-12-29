@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "reviewed_sha": "849a28ff68f0cd768b64ecd72d57c2f873db29b0",
+  "pr": 3,
+  "base_ref": "main",
+  "base_sha": "0639ec6c4abe986fab224b66c8c287ea20df4b1d",
+  "diff_hash": "dbd0a77062d7f9fb6bfe432e87fea486e703f9fa29c8d9c3b9ac5bffb8c2c313",
+  "inputs_hash": "57124b3b828a6b198fb33bd84ca51058a1e04e3bda70884577ee0418a844c8c7",
+  "engine": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "reviewed_at": "2026-12-29T20:30:56Z",
+  "skipped": null,
+  "findings": [],
+  "prompt_sha256": "922ecdd69a2aa19bc09c650f8fb21d9b364eee1055ba3318baf20ba1d1619dce"
+}
