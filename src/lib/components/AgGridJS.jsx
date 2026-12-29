@@ -6,7 +6,6 @@ import {
   AllCommunityModule,
   TextFilterModule,
   ColumnAutoSizeModule,
-  ValidationModule,
   enableDevValidations,
   themeQuartz,
   themeAlpine,
@@ -15,9 +14,8 @@ import {
 import * as EnterpriseModules from 'ag-grid-enterprise';
 import componentMetadata from '../../../dash_aggrid_js/metadata.json';
 
-const isDevEnv = typeof process !== 'undefined'
-  ? process?.env?.NODE_ENV !== 'production'
-  : false;
+// webpack replaces this exact expression at build time; `process` does not exist in the browser.
+const isDevEnv = process.env.NODE_ENV !== 'production';
 
 const VALID_MENU_TABS = new Set(['generalMenuTab', 'filterMenuTab', 'columnsMenuTab']);
 const warnedMenuConfigs = new Set();
@@ -249,9 +247,8 @@ const applyEnterpriseLicenseKey = () => {
 };
 
 const ensureModulesRegistered = () => {
-  // AG Grid 36 no longer bundles ValidationModule in AllCommunityModule/AllEnterpriseModule.
-  // It is still registered explicitly below so production diagnostics stay as in v35;
-  // enableDevValidations() restores the full development-time messages in dev builds.
+  // Development builds only: this registers AG Grid's ValidationModule, which draws a warning box
+  // over every grid. Without it, warnings reach the console as a code and a link.
   if (isDevEnv && typeof enableDevValidations === 'function') {
     try {
       enableDevValidations();
@@ -260,7 +257,7 @@ const ensureModulesRegistered = () => {
       console.warn('AgGridJS failed to enable dev validations', err);
     }
   }
-  registerModulesSafely([AllCommunityModule, TextFilterModule, ColumnAutoSizeModule, ValidationModule]);
+  registerModulesSafely([AllCommunityModule, TextFilterModule, ColumnAutoSizeModule]);
   applyEnterpriseLicenseKey();
 
   try {
